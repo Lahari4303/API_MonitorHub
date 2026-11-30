@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+jspm_packages/
+bower_components/
+web_modules/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Build outputs & Caches
+dist/
+build/
+out/
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+.vite/
+.turbo/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.npm
+.yarn/*
+.pnp.*
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Runtime data & Diagnostics
+pids
+*.pid
+*.seed
+*.pid.lock
+report.*.json
+.node_repl_history
+
+# Test coverage
+coverage/
+*.lcov
+.nyc_output
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
