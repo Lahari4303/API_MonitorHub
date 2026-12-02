@@ -1,4 +1,4 @@
-import { loginUser, registerUser } from "../services/auth.service.js";
+import { loginUser, registerUser, updateUserProfile } from "../services/auth.service.js";
 
 export const register = async (req, res) => {
   try {
@@ -35,6 +35,23 @@ export const login = async (req, res) => {
     });
   } catch (error) {
     res.status(401).json({
+      msg: error.message,
+    });
+  }
+};
+
+export const updateProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const updatedUser = await updateUserProfile(userId, req.body);
+
+    res.status(200).json({
+      msg: "Profile updated successfully",
+      user: updatedUser,
+    });
+  } catch (error) {
+    res.status(400).json({
       msg: error.message,
     });
   }

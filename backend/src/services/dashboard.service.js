@@ -69,3 +69,169 @@ export const getPerformanceMetrix = async (userId) => {
     avgResponse30Days
   };
 };
+
+
+export const getResponseTimeHistory = async (userId) => {
+  const endpoints = await MonitoredEndpoint.find(
+    { userId },
+    { _id: 1 }
+  );
+  const endpointIds = endpoints.map((endpoint) => endpoint._id);
+  const now = new Date();
+  const last24Hours = new Date(
+    now.getTime() - 24 * 60 * 60 * 1000
+  );
+  const history = await CheckResult.aggregate([
+    {
+      $match: {
+        endpointId: { $in: endpointIds },
+        checkedAt: {
+          $gte: last24Hours,
+          $lte: now,
+        },
+      },
+    },
+    {
+      $group: {
+        _id: {
+          $dateTrunc: {                         //    $dateTrunc groups timestamps into hourly buckets.
+            date: "$checkedAt",
+            unit: "hour",
+          },
+        },
+        avgResponseTime: {
+          $avg: {                             // calculates the average only for successful checks. Failed checks have a null value, which $avg ignores.
+            $cond: [
+              { $eq: ["$status", "UP"] },
+              "$responseTime",
+              null,
+            ],
+          },
+        },
+        totalChecks: { $sum: 1 },
+        successfulChecks: {
+          $sum: {
+            $cond: [{ $eq: ["$status", "UP"] }, 1, 0],
+          },
+        },
+        failedChecks: {
+          $sum: {
+            $cond: [{ $eq: ["$status", "DOWN"] }, 1, 0],
+          },
+        },
+      },
+    },
+    { $sort: { _id: 1 } },
+  ]);
+
+  return history.map((item) => ({
+    timestamp: item._id,
+    avgResponseTime: item.avgResponseTime,
+    totalChecks: item.totalChecks,
+    successfulChecks: item.successfulChecks,
+    failedChecks: item.failedChecks,
+  }));
+};
+
+export const getRecentActivity = async (userId) => {
+  // Get all monitors belonging to this user
+  const endpoints = await MonitoredEndpoint.find(
+    { userId },
+    { _id: 1, name: 1 }
+  );
+
+  const endpointIds = endpoints.map((endpoint) => endpoint._id);
+
+  // Create a lookup for monitor names
+  const endpointMap = new Map(
+    endpoints.map((endpoint) => [
+      endpoint._id.toString(),
+      endpoint.name,
+    ])
+  );
+
+  // Get the latest 10 checks
+  const recentChecks = await CheckResult.find({
+    endpointId: { $in: endpointIds },
+  })
+    .sort({ checkedAt: -1 })
+    .limit(10)
+    .lean();
+
+  return recentChecks.map((check) => ({
+    endpointId: check.endpointId,
+    monitorName: endpointMap.get(check.endpointId.toString()),
+    status: check.status,
+    responseTime: check.responseTime,
+    httpStatus: check.httpStatus,
+    checkedAt: check.checkedAt,
+  }));
+};
+
+
+export const getHistoricalPerformance = async (userId) => {
+  const endpoints = await MonitoredEndpoint.find(
+    { userId },
+    { _id: 1 }
+  );
+
+  const endpointIds = endpoints.map((endpoint) => endpoint._id);
+
+  const now = new Date();
+  const last30Days = new Date(
+    now.getTime() - 30 * 24 * 60 * 60 * 1000
+  );
+
+  const history = await CheckResult.aggregate([
+    {
+      $match: {
+        endpointId: { $in: endpointIds },
+        checkedAt: {
+          $gte: last30Days,
+          $lte: now,
+        },
+      },
+    },
+    {
+      $group: {
+        _id: {
+          $dateTrunc: {
+            date: "$checkedAt",
+            unit: "day",
+          },
+        },
+        totalChecks: { $sum: 1 },
+        successfulChecks: {
+          $sum: {
+            $cond: [
+              { $eq: ["$status", "UP"] },
+              1,
+              0,
+            ],
+          },
+        },
+        avgResponseTime: {
+          $avg: {
+            $cond: [
+              { $eq: ["$status", "UP"] },
+              "$responseTime",
+              null,
+            ],
+          },
+        },
+      },
+    },
+    {
+      $sort: { _id: 1 },
+    },
+  ]);
+
+  return history.map((item) => ({
+    timestamp: item._id,
+    uptimePercent:
+      (item.successfulChecks / item.totalChecks) * 100,
+    avgResponseTime: item.avgResponseTime,
+    totalChecks: item.totalChecks,
+    successfulChecks: item.successfulChecks,
+  }));
+};

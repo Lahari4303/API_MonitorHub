@@ -19,10 +19,11 @@ export const createEndpointController = async (req, res) => {
       interval,
     }); // Call service and wait for database operation
 
-    res.status(200).json({
+    res.status(201).json({
       msg: "Endpoint created successfully",
       endpoint: {
-        userId: endpointDetails._id,
+        _id: endpointDetails._id,
+        userId: endpointDetails.userId, 
         name: endpointDetails.name,
         url: endpointDetails.url,
         interval: endpointDetails.interval,

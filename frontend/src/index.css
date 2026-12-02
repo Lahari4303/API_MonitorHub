@@ -1,0 +1,130 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+/* ----------------------------------
+   DARK THEME (DEFAULT)
+---------------------------------- */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --app-bg: #0B1120;
+  --navbar-bg: #111827;
+  --card-bg: #151F32;
+  --elevated-bg: #1C293D;
+
+  --primary: #6366F1;
+  --primary-hover: #818CF8;
+
+  --success: #22C55E;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --pending: #64748B;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --border: #273449;
+}
+
+/* ----------------------------------
+   LIGHT THEME
+---------------------------------- */
+
+
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Warm, low-glare surfaces */
+  --app-bg: #D5D0C5;
+  --navbar-bg: #DED8CC;
+  --card-bg: #E5DFD3;
+  --elevated-bg: #DCD5C8;
+
+  /* Softer indigo */
+  --primary: #625DAD;
+  --primary-hover: #514C96;
+
+  /* Muted status colors */
+  --success: #477B58;
+  --danger: #B45B55;
+  --warning: #A77A3F;
+  --pending: #77776F;
+
+  /* Softer text contrast */
+  --text-primary: #34332E;
+  --text-secondary: #625D53;
+  --border: #C9C1B3;
+}
+
+
+
+/* ----------------------------------
+   TAILWIND THEME MAPPING
+---------------------------------- */
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+
+  --color-app-bg: var(--app-bg);
+  --color-navbar-bg: var(--navbar-bg);
+  --color-card-bg: var(--card-bg);
+  --color-elevated-bg: var(--elevated-bg);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-pending: var(--pending);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
+}
+
+/* ----------------------------------
+   GLOBAL STYLES
+---------------------------------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--text-primary);
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#root {
+  min-height: 100vh;
+}
