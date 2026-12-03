@@ -138,7 +138,7 @@ export const getRecentActivity = async (userId) => {
   const endpoints = await MonitoredEndpoint.find(
     { userId },
     { _id: 1, name: 1 }
-  );
+  );  
 
   const endpointIds = endpoints.map((endpoint) => endpoint._id);
 

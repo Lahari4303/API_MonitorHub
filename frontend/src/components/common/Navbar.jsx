@@ -14,7 +14,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 
 const navItems = [
-  { name: "Overview", path: "/" },
+  { name: "Dashboard", path: "/" },
   { name: "Monitors", path: "/endpoints" },
   { name: "Incidents", path: "/incidents" },
   { name: "Analytics", path: "/analytics" },

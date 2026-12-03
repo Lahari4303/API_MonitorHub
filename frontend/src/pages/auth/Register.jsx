@@ -1,8 +1,8 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "sonner";
+import { Activity } from "lucide-react";
 
 function Register() {
   const { register } = useAuth();
@@ -52,6 +52,16 @@ function Register() {
   };
 
   return (
+    <>
+    <div className="fixed top-5 left-6 z-50 flex items-center gap-2">
+  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
+    <Activity size={20} className="text-white" />
+  </div>
+
+  <span className="text-xl font-bold tracking-tight text-text-primary">
+    API_MonitorHub
+  </span>
+</div>
     <div className="flex min-h-screen items-center justify-center bg-app-bg px-4 py-8">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card-bg p-8 shadow-xl">
         <div className="mb-8 text-center">
@@ -103,6 +113,7 @@ function Register() {
         </p>
       </div>
     </div>
+    </>
   );
 }
 
