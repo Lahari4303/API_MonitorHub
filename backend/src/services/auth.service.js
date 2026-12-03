@@ -26,14 +26,14 @@ export const loginUser = async ({ email, password }) => {
     throw new Error("User not found, please Signup");
   }
   const isPasswordValid = await bcrypt.compare(password, user.password);
-  console.log("User loggined with email ", email);
+  if (!isPasswordValid) {
+    throw new Error("Invalid Password, enter the correct one");
+  }
   const jwt_token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN,
   });
   // jwt.sign(payload, secret, options)
-  if (!isPasswordValid) {
-    throw new Error("Invalid Password, enter the correct one");
-  }
+  // console.log("User loggined with email ", email);
   return { user, jwt_token };
 };
 
