@@ -4,58 +4,63 @@ import { monitorEndpoint } from "./monitoring.service.js";
 
 // Lock to prevent overlapping monitoring cycles
 let isMonitoring = false;
+let activeMonitoringRun = null;
 
 export const startMonitoringScheduler = () => {
+    const task = cron.schedule("* * * * *", async () => {
 
-    // Execute the scheduler every minute
-    cron.schedule("* * * * *", async () => {
-
-        // Skip this execution if the previous cycle is still running
-        if (isMonitoring) {                                                                         // If isMonitoring is true, skip this execution.
+        // Skip if the previous cycle is still running
+        if (isMonitoring) {
             console.log("Previous monitoring cycle is still running. Skipping...");
             return;
         }
 
-        // Acquire the lock
-        isMonitoring = true;                                                                    // Otherwise, set it to true and start monitoring.
+        isMonitoring = true;
         console.log("Monitoring scheduler started");
-        
 
-        try {
-            const now = new Date();
+        activeMonitoringRun = (async () => {
+            try {
+                const now = new Date();
 
-            // Find all active endpoints whose next check time is due
-            const dueEndpoints = await MonitoredEndpoint.find({
-                isActive: true,
-                nextCheckAt: { $lte: now }
-            });
+                const dueEndpoints = await MonitoredEndpoint.find({
+                    isActive: true,
+                    nextCheckAt: { $lte: now }
+                });
 
-            console.log(`Found ${dueEndpoints.length} endpoints to monitor`);
+                console.log(`Found ${dueEndpoints.length} endpoints to monitor`);
 
-            // Monitor each due endpoint sequentially
-            for (const endpoint of dueEndpoints) {
-                try {
-                    await monitorEndpoint(endpoint);
-
-                    console.log(`Monitoring completed: ${endpoint.name}`);
-
-                } catch (error) {
-                    console.error(
-                        `Monitoring failed for ${endpoint.name}:`,
-                        error.message
-                    );
+                // Monitor endpoints sequentially
+                for (const endpoint of dueEndpoints) {
+                    try {
+                        await monitorEndpoint(endpoint);
+                        console.log(`Monitoring completed: ${endpoint.name}`);
+                    } catch (error) {
+                        console.error(
+                            `Monitoring failed for ${endpoint.name}:`,
+                            error.message
+                        );
+                    }
                 }
+
+            } catch (error) {
+                console.error("Scheduler error:", error.message);
+
+            } finally {
+                isMonitoring = false;
+                activeMonitoringRun = null;
             }
+        })();
 
-        } catch (error) {
-            console.error("Scheduler error:", error.message);
-
-        } finally {                                                                         // Once monitoring finishes, set it back to false.
-            // Always release the lock, even if an error occurs
-            isMonitoring = false;
-        }
+        await activeMonitoringRun;
     });
+
+    return {
+        stop: async () => {
+            task.stop();
+
+            if (activeMonitoringRun) {
+                await activeMonitoringRun;
+            }
+        }
+    };
 };
-
-
-// It will monitor whenever it is false

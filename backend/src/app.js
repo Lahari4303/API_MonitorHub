@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors"
+import helmet from "helmet"
 
 import authRoutes from "./routes/auth.routes.js"
 import endpointRoutes from "./routes/endpoint.routes.js"
@@ -7,11 +8,12 @@ import incidentRoutes from "./routes/incidents.routes.js"
 import dashboardRoutes from "./routes/dashboard.routes.js"
 
 const app = express();
+app.use(helmet());                                          // lightweight security middleware for Node.js web frameworks
 
-app.use(express.json());                                        // 2. Body parsing
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "10kb" }));                 //  Body parsing
+app.use(express.urlencoded({ extended: true, limit: "10kb" }));
 
-// app.use(                                                        // 1. CORS configuration
+// app.use(                                                        //  CORS configuration
 //   cors({
 //     origin: "http://localhost:5173",
 //     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],

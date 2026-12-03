@@ -27,35 +27,7 @@ export const validateEndpointUrl = async (url) => {
     throw error;
   }
   const hostname = parsedUrl.hostname.replace(/^\[|\]$/g, "");
-  try {
-    let addresses;
-    if (net.isIP(hostname)) {
-      addresses = [{ address: hostname }];
-    } else {
-      addresses = await lookup(hostname, { all: true });
-    }
-    if (!addresses.length) {
-      throw new Error("Hostname could not be resolved");
-    }
-    for (const item of addresses) {
-      const address = ipaddr.process(item.address);
-
-      if (address.range() !== "unicast") {
-        const error = new Error(
-          "Private or restricted IP addresses are not allowed",
-        );
-        error.statusCode = 400;
-        throw error;
-      }
-    }
-  } catch (error) {
-    if (error.statusCode) throw error;
-    const validationError = new Error(
-      "Unable to resolve hostname or validate its IP address",
-    );
-    validationError.statusCode = 400;
-    throw validationError;
-  }
+  await resolvePublicAddresses(hostname);
   return true;
 };
 
@@ -114,4 +86,55 @@ export const validateEndpointUpdate = (updateData) => {
         }
         updateData.interval = Number(updateData.interval);
     }
+};
+
+
+
+export const resolvePublicAddresses = async (hostname) => {
+  let addresses;
+
+  try {
+    const ipFamily = net.isIP(hostname);
+
+    if (ipFamily) {
+      addresses = [{ address: hostname, family: ipFamily }];
+    } else {
+      addresses = await lookup(hostname, {
+        all: true,
+        verbatim: true,
+      });
+    }
+  } catch {
+    const error = new Error("Unable to resolve hostname");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (!addresses.length) {
+    const error = new Error("Hostname could not be resolved");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  for (const item of addresses) {
+    try {
+      const address = ipaddr.process(item.address);
+
+      if (address.range() !== "unicast") {
+        const error = new Error(
+          "Private or restricted IP addresses are not allowed"
+        );
+        error.statusCode = 400;
+        throw error;
+      }
+    } catch (error) {
+      if (error.statusCode) throw error;
+
+      const validationError = new Error("Invalid IP address");
+      validationError.statusCode = 400;
+      throw validationError;
+    }
+  }
+
+  return addresses;
 };

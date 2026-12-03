@@ -1,5 +1,3 @@
-import { MonitoredEndpoint } from "../models/MonitoredEndpoint.models.js";
-import { User } from "../models/user.models.js";
 import {
   createEndpoint,
   getAllEndpoints,
@@ -41,8 +39,8 @@ export const getAllEndpointsController = async (req, res) => {
     const userId = req.user.id;
     const usersEndpoint = await getAllEndpoints(userId);
 
-    console.log("req.user:", req.user);
-    console.log("userId:", req.user?.id);
+    // console.log("req.user:", req.user);
+    // console.log("userId:", req.user?.id);
 
     res.status(200).json({
       msg: "All endpoints fetched successfully",
@@ -93,11 +91,11 @@ export const updatedEndpointController = async(req,res)=>{
             updatedEndpoint
         })
     }
-    catch(error){
-        res.status(500).json({
-            msg : error.message
-        })
-    }
+    catch (error) {
+    return res.status(error.statusCode || 500).json({
+        msg: error.message
+    });
+}
 }
 
 export const deleteEndpointController = async(req, res)=>{
@@ -105,7 +103,7 @@ export const deleteEndpointController = async(req, res)=>{
         const endpointId = req.params.id
         const userId = req.user.id
         const deletedEndpoint = await deleteEndpoint(endpointId, userId)
-        if(!deleteEndpoint){
+        if(!deletedEndpoint){
             return res.status(404).json({
                 msg: "Endpoint not found"
             });
@@ -115,9 +113,9 @@ export const deleteEndpointController = async(req, res)=>{
         })
 
     }
-    catch(error){
-        res.status(500).json({
-            msg : error.message
-        })
-    }
+    catch (error) {
+    return res.status(error.statusCode || 500).json({
+        msg: error.message
+    });
+}
 }
